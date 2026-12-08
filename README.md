@@ -20,6 +20,17 @@ npm run start:dev
 
 The API listens on `http://localhost:3000/api`. Set `PORT` to change the port.
 
+## Run with Docker
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://localhost:3000/api`. To use a different host
+port, run `PORT=4000 docker compose up --build`. Stop the container with
+`docker compose down`. Transaction state is in memory and is lost when the
+container restarts.
+
 ## API
 
 All amounts are expressed in the currency's major unit (for example, `1500`
