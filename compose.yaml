@@ -1,0 +1,8 @@
+services:
+  naijapay:
+    build:
+      context: .
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
