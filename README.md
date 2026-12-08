@@ -1,6 +1,90 @@
 # NaijaPay Sandbox
 
-A local payment-gateway simulator for Nigerian fintech development.
+A local NestJS payment-gateway simulator for Nigerian fintech development. It
+simulates transaction outcomes, emits webhook payloads, generates references,
+and formats transaction requests for Paystack and Flutterwave. This is a
+development simulator: state is kept in memory and is cleared when the process
+restarts; it does not call real payment gateways.
 
-The application scaffold and API documentation will be introduced in the
-implementation pull request.
+## Requirements
+
+- Node.js 20 or newer
+- npm
+
+## Run locally
+
+```bash
+npm install
+npm run start:dev
+```
+
+The API listens on `http://localhost:3000/api`. Set `PORT` to change the port.
+
+## API
+
+All amounts are expressed in the currency's major unit (for example, `1500`
+NGN means ₦1,500). Requests and responses use JSON.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/api/transactions` | Create a simulated transaction |
+| `GET` | `/api/transactions` | List transactions |
+| `GET` | `/api/transactions/:reference` | Fetch a transaction |
+| `POST` | `/api/transactions/:reference/refunds` | Refund all or part of a successful transaction |
+| `POST` | `/api/transactions/:reference/reversal` | Reverse an unrefunded successful transaction |
+| `POST` | `/api/webhooks/simulate` | Apply an event and return its webhook payload |
+| `GET` | `/api/adapters` | List supported gateway adapters |
+| `GET` | `/api/adapters/:gateway/transactions/:reference` | Format a transaction for a gateway |
+
+### Create a transaction
+
+```bash
+curl -X POST http://localhost:3000/api/transactions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "amount": 1500,
+    "currency": "NGN",
+    "outcome": "successful",
+    "gateway": "paystack",
+    "customerEmail": "dev@example.com"
+  }'
+```
+
+`amount` is required. `currency` defaults to `NGN`, `outcome` defaults to
+`successful`, and `gateway` defaults to `paystack`. Outcomes can be `successful`
+or `failed`; supported gateways are `paystack` and `flutterwave`.
+
+### Refund and reversal
+
+Omit `amount` to refund the remaining transaction balance. For a partial refund,
+pass `{"amount": 500}`. Refunds cannot exceed the remaining amount. A fully
+refunded transaction has status `refunded`; partial refunds keep status
+`successful`. Reversal is allowed only for successful transactions with no
+refunds.
+
+### Simulate a webhook
+
+```bash
+curl -X POST http://localhost:3000/api/webhooks/simulate \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "transactionReference": "nps_your-reference",
+    "event": "charge.success"
+  }'
+```
+
+Events are `charge.success`, `charge.failed`, and `charge.reversed`. The
+simulator updates the transaction status and returns an event ID and a
+gateway-neutral payload; it does not make an outbound HTTP request.
+
+### Gateway request format
+
+After creating a transaction, request its gateway-specific shape:
+
+```bash
+curl http://localhost:3000/api/adapters/paystack/transactions/nps_your-reference
+curl http://localhost:3000/api/adapters/flutterwave/transactions/nps_your-reference
+```
+
+The Paystack adapter converts major units to kobo, while Flutterwave receives
+the amount in major units.
