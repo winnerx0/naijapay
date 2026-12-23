@@ -19,6 +19,8 @@ npm run start:dev
 ```
 
 The API listens on `http://localhost:3000/api`. Set `PORT` to change the port.
+Interactive Swagger UI docs are available at `http://localhost:3000/api/docs`
+(OpenAPI JSON at `http://localhost:3000/api/docs-json`).
 
 ## Run with Docker
 
