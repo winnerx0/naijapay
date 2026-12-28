@@ -5,8 +5,7 @@ import {
   IsNumber,
   IsOptional,
   IsPositive,
-  IsString,
-  Length,
+  Matches,
 } from 'class-validator';
 
 export class CreateTransactionDto {
@@ -20,26 +19,24 @@ export class CreateTransactionDto {
   amount!: number;
 
   @ApiPropertyOptional({
-    description: 'Three-letter ISO currency code',
+    description: 'Supported currency code (case insensitive)',
     default: 'NGN',
     example: 'NGN',
-    minLength: 3,
-    maxLength: 3,
+    enum: ['NGN', 'USD'],
   })
   @IsOptional()
-  @IsString()
-  @Length(3, 3)
+  @Matches(/^(NGN|USD)$/i)
   currency = 'NGN';
 
   @ApiPropertyOptional({
     description: 'Simulated transaction outcome',
-    enum: ['successful', 'failed'],
+    enum: ['pending', 'successful', 'failed'],
     default: 'successful',
     example: 'successful',
   })
   @IsOptional()
-  @IsIn(['successful', 'failed'])
-  outcome: 'successful' | 'failed' = 'successful';
+  @IsIn(['pending', 'successful', 'failed'])
+  outcome: 'pending' | 'successful' | 'failed' = 'successful';
 
   @ApiPropertyOptional({
     description: 'Target payment gateway',

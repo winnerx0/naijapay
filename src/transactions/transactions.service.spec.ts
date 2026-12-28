@@ -195,7 +195,7 @@ describe('TransactionsService', () => {
 
   describe('updateStatus', () => {
     it('updates the status of an unrefunded transaction', () => {
-      const created = service.create(makeCreateDto({ amount: 1000 }));
+      const created = service.create(makeCreateDto({ amount: 1000, outcome: 'pending' }));
 
       const updated = service.updateStatus(created.reference, 'failed');
 

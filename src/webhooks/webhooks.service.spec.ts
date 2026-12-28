@@ -35,7 +35,7 @@ describe('WebhooksService', () => {
           amount: 1500,
           currency: 'NGN',
           gateway: 'paystack',
-          outcome: event === 'charge.success' ? 'failed' : 'successful',
+          outcome: event === 'charge.reversed' ? 'successful' : 'pending',
         }),
       );
 
