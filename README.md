@@ -64,8 +64,9 @@ curl -X POST http://localhost:3000/api/transactions \
 ```
 
 `amount` is required. `currency` defaults to `NGN`, `outcome` defaults to
-`successful`, and `gateway` defaults to `paystack`. Outcomes can be `successful`
-or `failed`; supported gateways are `paystack` and `flutterwave`.
+`successful`, and `gateway` defaults to `paystack`. Outcomes can be `pending`, `successful`, or `failed`. Supported currencies
+are NGN and USD (case insensitive). Amounts range from 0.01 to 10,000,000,000
+with up to two decimal places. Supported gateways are Paystack and Flutterwave.
 
 ### Refund and reversal
 
@@ -86,7 +87,10 @@ curl -X POST http://localhost:3000/api/webhooks/simulate \
   }'
 ```
 
-Events are `charge.success`, `charge.failed`, and `charge.reversed`. The
+Events are `charge.success`, `charge.failed`, and `charge.reversed`. A pending
+payment can succeed or fail. An unrefunded successful payment can reverse.
+An event repeating the current status leaves the transaction unchanged. An
+out-of-order event that would contradict a terminal status returns HTTP 400. The
 simulator updates the transaction status and returns an event ID and a
 gateway-neutral payload; it does not make an outbound HTTP request.
 
@@ -110,7 +114,8 @@ the amount in major units.
 | Refund and reversal | Generic simulator | Generic simulator |
 | Create-request formatting | Kobo | Major units |
 | Webhook payload preview | Gateway-neutral | Gateway-neutral |
-| Pending payment and outbound webhook delivery | Planned | Planned |
+| Pending payment | Generic simulator | Generic simulator |
+| Outbound webhook delivery | Planned | Planned |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute a scenario. The project is
 licensed under the [MIT License](LICENSE).

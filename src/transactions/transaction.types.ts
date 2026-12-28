@@ -1,4 +1,5 @@
 export type TransactionStatus =
+  | 'pending'
   | 'successful'
   | 'failed'
   | 'refunded'
