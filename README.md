@@ -115,7 +115,62 @@ the amount in major units.
 | Create-request formatting | Kobo | Major units |
 | Webhook payload preview | Gateway-neutral | Gateway-neutral |
 | Pending payment | Generic simulator | Generic simulator |
-| Outbound webhook delivery | Planned | Planned |
+| Verification and signed outbound success webhook | Supported | Planned |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute a scenario. The project is
 licensed under the [MIT License](LICENSE).
+
+
+## Try the Paystack merchant workflow
+
+Run the sample merchant receiver on the same machine:
+
+```bash
+NAIJAPAY_PAYSTACK_WEBHOOK_SECRET=local-demo-secret FAIL_FIRST_DELIVERY=1 \
+  node examples/paystack-merchant.mjs
+```
+
+Run NaijaPay in another terminal using the same synthetic secret:
+
+```bash
+NAIJAPAY_PAYSTACK_WEBHOOK_SECRET=local-demo-secret \
+  NAIJAPAY_PAYSTACK_WEBHOOK_URL=http://127.0.0.1:3100/webhook \
+  npm run start:dev
+```
+
+Create a pending Paystack payment, then copy its reference:
+
+```bash
+curl -s http://127.0.0.1:3000/api/transactions \
+  -H 'Content-Type: application/json' \
+  -d '{"amount":15.01,"outcome":"pending","gateway":"paystack"}'
+```
+
+Verify and deliver it. Replace `nps_your-reference` with the reference you copied:
+
+```bash
+REFERENCE=nps_your-reference
+curl -s "http://127.0.0.1:3000/api/paystack/transaction/verify/$REFERENCE"
+for attempt in 1 2 3; do
+  curl -s -X POST "http://127.0.0.1:3000/api/paystack/transactions/$REFERENCE/deliver-success"
+  echo
+done
+curl -s "http://127.0.0.1:3000/api/paystack/transaction/verify/$REFERENCE"
+curl -s http://127.0.0.1:3100/orders
+```
+
+The receiver returns 503 on the first attempt and 204 on both replays.
+NaijaPay returns the same event ID on each attempt, and the receiver records
+one paid reference. Delivery and payment status are independent. The payment
+settles on the first delivery attempt, even if the receiver needs a retry.
+
+The verification response and `charge.success` body cover the fields used by
+this scenario, including the amount in minor units. The webhook uses the
+Paystack `x-paystack-signature` header and a NaijaPay-specific
+`x-naijapay-event-id` header. The callback URL is configured on the server and
+must be a literal loopback address in NaijaPay's network namespace. Running
+both processes on the host is the simplest setup. Delivery retries are manual
+through the same endpoint, and replay state is cleared on restart.
+
+Provider references are available in the [Paystack verify API documentation](https://paystack.com/docs/api/transaction/#verify)
+and [Paystack webhook documentation](https://paystack.com/docs/payments/webhooks/).
