@@ -101,3 +101,16 @@ curl http://localhost:3000/api/adapters/flutterwave/transactions/nps_your-refere
 
 The Paystack adapter converts major units to kobo, while Flutterwave receives
 the amount in major units.
+
+## Scenario support
+
+| Scenario | Paystack | Flutterwave |
+| --- | --- | --- |
+| Immediate success or failure | Generic simulator | Generic simulator |
+| Refund and reversal | Generic simulator | Generic simulator |
+| Create-request formatting | Kobo | Major units |
+| Webhook payload preview | Gateway-neutral | Gateway-neutral |
+| Pending payment and outbound webhook delivery | Planned | Planned |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute a scenario. The project is
+licensed under the [MIT License](LICENSE).
